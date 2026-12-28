@@ -1,0 +1,39 @@
+name: container-checkout
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  without-gzip:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        user: [vivliostyle, root]
+    container:
+      image: ghcr.io/u1f992/vivliostyle-slim:v11.6.1-0
+      options: --user ${{ matrix.user }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: vivliostyle build manuscript.md --output manuscript.pdf
+      - run: test -s manuscript.pdf
+
+  with-host-gzip:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        user: [vivliostyle, root]
+    container:
+      image: ghcr.io/u1f992/vivliostyle-slim:v11.6.1-0
+      options: --user ${{ matrix.user }}
+      volumes:
+        - /usr/bin/gzip:/usr/bin/gzip:ro
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: vivliostyle build manuscript.md --output manuscript.pdf
+      - run: test -s manuscript.pdf
