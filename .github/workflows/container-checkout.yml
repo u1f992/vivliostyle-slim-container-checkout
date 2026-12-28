@@ -37,3 +37,17 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - run: vivliostyle build manuscript.md --output manuscript.pdf
       - run: test -s manuscript.pdf
+
+  default-image:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        user: [vivliostyle, root]
+    container:
+      image: ghcr.io/vivliostyle/cli:11.6.1
+      options: --user ${{ matrix.user }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: vivliostyle build manuscript.md --output manuscript.pdf
+      - run: test -s manuscript.pdf
